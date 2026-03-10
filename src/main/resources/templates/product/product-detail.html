@@ -1,0 +1,97 @@
+<div class="row" th:object="${item}">
+    <div class="col-md-5 text-center border-end">
+        <img th:src="@{|/images/*{image}|}" class="img-fluid rounded shadow-sm" style="max-height: 400px;">
+    </div>
+
+    <div class="col-md-7 ps-md-5">
+        <h2 class="text-uppercase fw-bold text-dark">[[*{name}]]</h2>
+        <div class="mb-3">
+            <span class="badge bg-primary">[[*{category.name}]]</span>
+            <span class="text-muted ms-2 small">Mã SP: #[[*{id}]]</span>
+        </div>
+
+        <h3 class="text-danger fw-bold my-4">
+            [[${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}]] VNĐ
+        </h3>
+
+        <div class="mb-4">
+            <label class="fw-bold d-block mb-2 text-secondary small text-uppercase">Chọn Kích Cỡ:</label>
+            <div class="btn-group" role="group" id="sizeGroup">
+                <th:block th:if="*{sizes != null}" th:each="s : ${#strings.arraySplit(item.sizes, ',')}">
+                    <input type="radio" class="btn-check size-radio" name="selectedSize" 
+                           th:id="|size${s}|" th:value="${s}" autocomplete="off">
+                    <label class="btn btn-outline-dark px-3 py-2" th:for="|size${s}|">[[${s}]]</label>
+                </th:block>
+            </div>
+            <div id="sizeError" class="text-danger small mt-2 fw-bold" style="display: none;">
+                <i class="bi bi-exclamation-triangle-fill"></i> Vui chọn size giày!
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="fw-bold d-block mb-2 text-secondary small text-uppercase">Số Lượng:</label>
+            <div class="input-group" style="width: 130px;">
+                <button class="btn btn-outline-secondary" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepDown()">-</button>
+                <input type="number" id="quantity" name="quantity" class="form-control text-center fw-bold" value="1" min="1">
+                <button class="btn btn-outline-secondary" type="button" onclick="this.parentNode.querySelector('input[type=number]').stepUp()">+</button>
+            </div>
+        </div>
+
+        <hr class="text-muted">
+
+        <div class="d-flex gap-3 mt-4">
+            <button th:onclick="|addToCartWithValidate(*{id})|" class="btn btn-primary btn-lg px-5 shadow-sm w-100">
+                <i class="bi bi-cart-plus-fill me-2"></i>THÊM VÀO GIỎ & MUA NGAY
+            </button>
+            <button class="btn btn-outline-danger btn-lg"><i class="bi bi-heart"></i></button>
+        </div>
+        
+        <p class="mt-4 text-muted small"><i class="bi bi-calendar-event me-2"></i>Ngày đăng: [[*{#dates.format(createDate, 'dd/MM/yyyy')}]]</p>
+    </div>
+</div>
+
+<div class="row mt-5 border-top pt-4" th:object="${item}">
+    <div class="col-12">
+        <h4 class="text-primary fw-bold mb-3 border-bottom pb-2">ĐẶC ĐIỂM SẢN PHẨM</h4>
+        
+        <div class="lh-base text-secondary fs-5" 
+             th:utext="*{description != null ? description : 'Đang cập nhật nội dung mô tả...'}">
+        </div>
+    </div>
+</div>
+<script>
+function addToCartWithValidate(productId) {
+    // 1. Lấy danh sách các nút chọn size
+    const sizeRadios = document.querySelectorAll('.size-radio');
+    let isSelected = false;
+    let selectedSize = "";
+
+    // 2. Kiểm tra xem có cái nào được chọn chưa
+    sizeRadios.forEach(radio => {
+        if (radio.checked) {
+            isSelected = true;
+            selectedSize = radio.value;
+        }
+    });
+
+    const errorMsg = document.getElementById('sizeError');
+    const sizeGroup = document.getElementById('sizeGroup');
+
+    // 3. Xử lý logic thông báo
+    if (!isSelected) {
+        // Hiện thông báo đỏ nếu chưa chọn
+        errorMsg.style.display = 'block';
+        sizeGroup.style.border = '1px solid red';
+        sizeGroup.style.padding = '5px';
+        sizeGroup.style.borderRadius = '5px';
+        
+        // Cuộn màn hình đến vị trí chọn size
+        sizeGroup.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+        // Nếu đã chọn, chuyển hướng sang link thêm giỏ hàng kèm size
+        errorMsg.style.display = 'none';
+        const qty = document.getElementById('quantity').value;
+        window.location.href = `/cart/add/${productId}?size=${selectedSize}&qty=${qty}`;
+    }
+}
+</script>

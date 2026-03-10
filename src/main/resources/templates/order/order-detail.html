@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết đơn hàng - CAMEDO</title>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>CHI TIẾT ĐƠN HÀNG #[[${order.id}]]</h5>
+                <span class="badge bg-warning text-dark px-3">Đang xử lý</span>
+            </div>
+            
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-sm-6">
+                        <h6 class="text-primary fw-bold border-bottom pb-2">THÔNG TIN KHÁCH HÀNG</h6>
+                        <p class="mb-1"><strong>Họ tên:</strong> [[${order.account.fullname}]]</p>
+                        <p class="mb-1"><strong>Ngày đặt:</strong> [[${#dates.format(order.createDate, 'dd-MM-yyyy HH:mm')}]]</p>
+                        <p class="mb-1"><strong>Email:</strong> [[${order.account.email}]]</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <h6 class="text-primary fw-bold border-bottom pb-2">ĐỊA CHỈ GIAO HÀNG</h6>
+                        <p class="mb-1 text-muted italic">[[${order.address}]]</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th>STT</th>
+                                <th style="width: 80px;">Ảnh</th>
+                                <th class="text-start">Sản phẩm</th>
+                                <th>Kích cỡ</th> <th>Đơn giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="detail, state : ${order.orderDetails}" class="text-center">
+                                <td th:text="${state.index + 1}">1</td>
+                                <td>
+                                    <img th:src="@{|/images/${detail.product.image}|}" class="rounded border" 
+                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                </td>
+                                <td class="text-start fw-bold text-dark" th:text="${detail.product.name}">Tên giày</td>
+                                <td>
+                                    <span class="badge bg-info text-dark px-3 py-2">[[${detail.size}]]</span>
+                                </td>
+                                <td class="text-end">[[${#numbers.formatDecimal(detail.price, 0, 'COMMA', 0, 'POINT')}]] ₫</td>
+                                <td class="fw-bold">[[${detail.quantity}]]</td>
+                                <td class="text-end fw-bold text-danger">
+                                    [[${#numbers.formatDecimal(detail.price * detail.quantity, 0, 'COMMA', 0, 'POINT')}]] ₫
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="6" class="text-end fw-bold text-uppercase">Tổng số tiền thanh toán:</td>
+                                <td class="text-end text-danger fs-5 fw-bold">
+                                    [[${#numbers.formatDecimal(#aggregates.sum(order.orderDetails.![price * quantity]), 0, 'COMMA', 0, 'POINT')}]] ₫
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white d-flex justify-content-between py-3">
+                <a th:href="@{/order/list}" class="btn btn-outline-secondary">
+                    <i class="bi bi-chevron-left"></i> Quay lại lịch sử
+                </a>
+                <button class="btn btn-success" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i> In hóa đơn
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
